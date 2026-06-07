@@ -4,10 +4,37 @@ document.addEventListener('DOMContentLoaded', () => {
     // -----------------------------------------------------------------
     const splashScreen = document.getElementById('splashScreen');
     const splashProgressFill = document.getElementById('splashProgressFill');
-    if (splashScreen && splashProgressFill) {
+    
+    function showSplashScreen(isReload = false, callback = null) {
+        if (!splashScreen || !splashProgressFill) {
+            if (callback) callback();
+            return;
+        }
+
+        const splashBrand = splashScreen.querySelector('.splash-brand');
+        const splashTagline = splashScreen.querySelector('.splash-tagline');
+        
+        const originalBrand = '<span class="splash-brand-hira">HIRA</span><span class="splash-brand-beacon">Beacon</span>';
+        const originalTagline = 'Elite Literature Publishing &amp; Library';
+
+        if (isReload) {
+            if (splashBrand) {
+                splashBrand.innerHTML = '<span class="splash-brand-hira" style="color: var(--glow-orange-bright); text-shadow: 0 0 15px rgba(255, 111, 0, 0.6);">RELOADING</span>';
+            }
+            if (splashTagline) {
+                splashTagline.innerHTML = 'Refreshing Library Feed...';
+            }
+        } else {
+            if (splashBrand) splashBrand.innerHTML = originalBrand;
+            if (splashTagline) splashTagline.innerHTML = originalTagline;
+        }
+
+        splashProgressFill.style.width = '0%';
+        splashScreen.classList.remove('fade-out');
+
         let progress = 0;
-        const duration = 200; // Snappy 0.2 seconds
-        const intervalTime = 10; // update every 10ms for smooth speed
+        const duration = isReload ? 120 : 180; // Fast loading duration (120ms for reload, 180ms for initial)
+        const intervalTime = 10;
         const increment = 100 / (duration / intervalTime);
         const splashInterval = setInterval(() => {
             progress += increment;
@@ -17,12 +44,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 splashProgressFill.style.width = '100%';
                 setTimeout(() => {
                     splashScreen.classList.add('fade-out');
-                }, 100);
+                    setTimeout(() => {
+                        if (callback) callback();
+                    }, 350); // Wait for CSS transition (0.35s)
+                }, 80);
             } else {
                 splashProgressFill.style.width = `${progress}%`;
             }
         }, intervalTime);
     }
+
+    // Run initial splash screen
+    showSplashScreen(false);
 
     // -----------------------------------------------------------------
     // Pre-loaded Simple Works Data
@@ -36,7 +69,7 @@ document.addEventListener('DOMContentLoaded', () => {
             language: 'english',
             readTime: 2,
             date: 'May 21, 2026',
-            cover: 'https://images.unsplash.com/photo-1518156677180-95a2893f3e9f?q=80&w=600',
+            cover: 'http://localhost:5173/assets/images/1518156677180.jpg',
             excerpt: 'A cybernetic reflection on gravitational coordinates, equations, and code. Finding poetry in the math.',
             body: `We traced the coordinates in carbon dust,
 where the electric pulse meets the iron rust,
@@ -74,7 +107,7 @@ that gravity is just a memory.`,
             language: 'english',
             readTime: 4,
             date: 'May 18, 2026',
-            cover: 'https://images.unsplash.com/photo-1516979187457-637abb4f9353?q=80&w=600',
+            cover: 'http://localhost:5173/assets/images/1516979187457.jpg',
             excerpt: 'In the heart of the copper sand dunes, a lost steampunk automaton discovers a forgotten mechanical paradise.',
             body: `In the endless copper dunes of the Southern Reach, the winds carried only iron filings and the scent of ozone. Barnaby, a mechanical surveyor built three centuries ago, dragged his bronze chassis across the shifting sands. His gears ground in protest, dry and choked with dust.
 
@@ -105,7 +138,7 @@ At the center sat an ancient fountain, whispering steam into the air. Barnaby di
             language: 'english',
             readTime: 5,
             date: 'May 14, 2026',
-            cover: 'https://images.unsplash.com/photo-1455390582262-044cdead277a?q=80&w=600',
+            cover: 'http://localhost:5173/assets/images/1455390582262.jpg',
             excerpt: 'A creative and philosophical meditation on quiet spaces, the blank page, and the duty of the modern writer.',
             body: `We live in a world that is loud, crowded with notifications, alarms, and the constant digital hum of progress. In this chaos, we often forget that creation requires stillness.
 
@@ -134,7 +167,7 @@ The lines we write are like glowing filaments in a dark forest. They do not illu
             language: 'arabic',
             readTime: 2,
             date: 'May 23, 2026',
-            cover: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?q=80&w=600',
+            cover: 'http://localhost:5173/assets/images/1509198397868.jpg',
             excerpt: 'قصيدة شعرية تتأمل في رمال الصحراء الذهبية وسحر الليل وهدوء النجوم بين كثبان الرمل.',
             body: `تحت ضياء النجوم البعيدة،
 ترقص رمال الصحراء الذهبية مع الريح،
@@ -165,7 +198,7 @@ The lines we write are like glowing filaments in a dark forest. They do not illu
             language: 'urdu',
             readTime: 3,
             date: 'May 22, 2026',
-            cover: 'https://images.unsplash.com/photo-1455390582262-044cdead277a?q=80&w=600',
+            cover: 'http://localhost:5173/assets/images/1455390582262.jpg',
             excerpt: 'ایک فلسفیانہ مضمون جو انسانی خوابوں، حقیقت کی تلخیوں اور ان کے باہمی تعلق پر روشنی ڈالتا ہے۔',
             body: `انسانی زندگی خوابوں اور حقیقت کے درمیان ایک مسلسل کشمکش کا نام ہے۔ خواب ہمیں جینے کا حوصلہ دیتے ہیں، جبکہ حقیقت ہمیں زمین پر رہنے کا سبق سکھاتی ہے۔
 
@@ -187,7 +220,7 @@ The lines we write are like glowing filaments in a dark forest. They do not illu
             language: 'hindi',
             readTime: 2,
             date: 'May 20, 2026',
-            cover: 'https://images.unsplash.com/photo-1518156677180-95a2893f3e9f?q=80&w=600',
+            cover: 'http://localhost:5173/assets/images/1518156677180.jpg',
             excerpt: 'क्षितिज पर धरती और आकाश के मिलन को दर्शाती एक सुंदर कविता, जो प्रेम और शाश्वत मिलन की बात करती है।',
             body: `क्षितिज की उस धुंधली रेखा पर,
 जहाँ मिलते दिखते धरती और गगन,
@@ -218,7 +251,7 @@ The lines we write are like glowing filaments in a dark forest. They do not illu
             language: 'malayalam',
             readTime: 2,
             date: 'May 24, 2026',
-            cover: 'https://images.unsplash.com/photo-1516979187457-637abb4f9353?q=80&w=600',
+            cover: 'http://localhost:5173/assets/images/1516979187457.jpg',
             excerpt: 'നീലഗിരി കുന്നുകളുടെ സൗന്ദര്യവും കാറ്റിന്റെ ഈണവും വർണ്ണിക്കുന്ന മനോഹരമായ ഒരു കവിത.',
             body: `നീലഗിരി കുന്നുകളിൽ പൂക്കും നീലക്കുറിഞ്ഞികൾ,
 കാറ്റിന്റെ ഈണത്തിൽ ആടിയുലയുന്നു,
@@ -249,7 +282,7 @@ The lines we write are like glowing filaments in a dark forest. They do not illu
             language: 'malayalam',
             readTime: 3,
             date: 'May 24, 2026',
-            cover: 'https://images.unsplash.com/photo-1455390582262-044cdead277a?q=80&w=600',
+            cover: 'http://localhost:5173/assets/images/1455390582262.jpg',
             excerpt: 'ജാസിം എന്ന കുട്ടിയുടെ ജീവിതത്തിലെ ഒരു പ്രഭാതവും അവൻ കാണുന്ന ചില സ്വപ്നങ്ങളും യാഥാർത്ഥ്യങ്ങളും വിവരിക്കുന്ന ഒരു ചെറുകഥ.',
             body: `രാവിൻറെ കൂരിരുട്ട് ആകെ പരന്നുകഴിഞിരുന്നു .യാതൊരു മുന്നറിയിപ്പുമില്ലാതെ കയറിവന്ന ഉറക്കത്തെ അവന് തട്ടിയകറ്റാൻ കഴിന്നില്ല ഇന്ന് അവന്റെ പിറന്നാളാണ് സ്കൂളിൽ കുട്ടികൾക്കൊക്കെ മിട്ടായി കൊടുക്കുകയാണ് എല്ലാവരും അവനെ ഒരു ചെറു പുഞ്ചിരിയോടെ കടത്തിവിട്ടു ബെല്ലടിച്ചു അവൻ വീട്ടിലേക്ക് നടന്നു അവനെ കൊണ്ടുപോകാൻ ആരും വന്നില്ല കാരണം അവന് ചെറുപ്പത്തിൽ തന്നെ തന്റെ ഉപ്പയെ നഷ്ടപ്പെട്ടിരുന്നു കാല്നടക്കാരുടെ ചവിട്ടുകൊണ്ട് മുരടിച്ച പുല്ലുകൾ അവന് ഒരു വഴികാട്ടിയെ പോലെ പ്രവർത്തിച്ചു "ജാസിമേ നീച്ചേ,മദറസ്ക്ക് പോണ്ടേ ആറുമണിയായി" ഉമ്മ അക്ഷമയോടെ വിളിച്ചുകൊണ്ടിരുന്നു ജാസിം ഞെട്ടിയുണർന്നു ഇതൊക്കെ സ്വപ്നമായിരുന്നോ ജാസിം പിറുപിറുത്തു "എന്താണ് ഇജ് പറയ്ണ്" ഉമ്മ ചോദിച്ചു "ഒന്നുല്ല" ജാസിം വേഗം ബാത്റൂമിലേക്ക് ഓടി.
 
@@ -265,10 +298,10 @@ The lines we write are like glowing filaments in a dark forest. They do not illu
 
     // Preset Cover Photos for the Editor (Unsplash links)
     const coverPresets = [
-        { name: 'Poetry Cosmic', url: 'https://images.unsplash.com/photo-1518156677180-95a2893f3e9f?q=80&w=400' },
-        { name: 'Story Steampunk', url: 'https://images.unsplash.com/photo-1516979187457-637abb4f9353?q=80&w=400' },
-        { name: 'Essay Ink', url: 'https://images.unsplash.com/photo-1455390582262-044cdead277a?q=80&w=400' },
-        { name: 'SciFi Neon', url: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?q=80&w=400' }
+        { name: 'Poetry Cosmic', url: 'http://localhost:5173/assets/images/1518156677180.jpg' },
+        { name: 'Story Steampunk', url: 'http://localhost:5173/assets/images/1516979187457.jpg' },
+        { name: 'Essay Ink', url: 'http://localhost:5173/assets/images/1455390582262.jpg' },
+        { name: 'SciFi Neon', url: 'http://localhost:5173/assets/images/1509198397868.jpg' }
     ];
 
     // Default Pre-loaded critiques (comments) synced by story ID
@@ -302,12 +335,6 @@ The lines we write are like glowing filaments in a dark forest. They do not illu
             if (!art.attachments) {
                 const defaultArt = defaultArticles.find(d => d.id === art.id);
                 art.attachments = defaultArt ? defaultArt.attachments : [];
-                migrated = true;
-            }
-        });
-        defaultArticles.forEach(defArt => {
-            if (!articles.some(a => a.id === defArt.id)) {
-                articles.push(defArt);
                 migrated = true;
             }
         });
@@ -418,7 +445,7 @@ The lines we write are like glowing filaments in a dark forest. They do not illu
     // Initialize password and login states
     let editorPassword = localStorage.getItem('as_editor_pw');
     if (!editorPassword) {
-        editorPassword = 'hirain2026';
+        editorPassword = 'hira15';
         localStorage.setItem('as_editor_pw', editorPassword);
     }
     
@@ -1130,16 +1157,12 @@ The lines we write are like glowing filaments in a dark forest. They do not illu
     const feedReloadOverlay = document.getElementById('feedReloadOverlay');
     
     function triggerFeedReload(callback) {
-        if (!feedReloadOverlay) return;
-        
-        feedReloadOverlay.style.display = 'flex';
         if (reloadBtnIcon) {
             reloadBtnIcon.style.transform = 'rotate(360deg)';
             reloadBtnIcon.style.transition = 'transform 0.15s linear';
         }
         
-        setTimeout(() => {
-            feedReloadOverlay.style.display = 'none';
+        showSplashScreen(true, () => {
             if (reloadBtnIcon) {
                 reloadBtnIcon.style.transform = 'none';
                 reloadBtnIcon.style.transition = 'none';
@@ -1147,7 +1170,7 @@ The lines we write are like glowing filaments in a dark forest. They do not illu
             if (typeof callback === 'function') {
                 callback();
             }
-        }, 150);
+        });
     }
 
     // Home link navigates back to library and reloads feed
